@@ -73,7 +73,7 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
           )) : "醫院"}
           {county && `，在${county}`}
         </p>
-        <p className="ask-hint">實驗功能，參考速食店優惠券網站的設計。點選想要的科別，可以複選。名額為 {year} 學年度公告。</p>
+        <p className="ask-hint">點選想要的科別，可複選。名額為 {year} 學年度公告。</p>
       </div>
 
       <div className="chips" role="group" aria-label="科別">
