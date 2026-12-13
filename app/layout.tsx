@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Header from "@/components/Header";
 import { data } from "@/lib/data";
 import ReportForm from "@/components/ReportForm";
+import Welcome from "@/components/Welcome";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -31,6 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <a href="https://dep.mohw.gov.tw/DOMA/lp-964-106.html" target="_blank" rel="noreferrer">PGY 公告專區</a>
           </p>
         </footer>
+        <Welcome />
         <Analytics />
       </body>
     </html>
