@@ -338,16 +338,19 @@ table.compact th, table.compact td { padding-right: 24px; }
 .ask-line { line-height: 1.55; }
 .ask-hint { margin-top: 10px; line-height: 1.6; }
 .chips { margin-bottom: 14px; gap: 8px; }
-/* 歡迎頁:第一次進站時蓋滿整個畫面,像一張封面;不是彈出方塊 */
-.welcome { position: fixed; inset: 0; z-index: 2000; overflow: auto; background: #fff; animation: swap .25s ease-out; }
-.welcome-box { min-height: 100%; width: min(100% - 48px, 560px); margin: 0 auto; padding: 12vh 0 40px; display: flex; flex-direction: column; }
-.welcome-box h2 { margin: 0 0 14px; font-size: clamp(28px, 7vw, 40px); line-height: 1.2; letter-spacing: .01em; }
-.welcome-box p { margin: 0 0 12px; line-height: 1.7; }
-.welcome-q { margin: 9vh 0 12px !important; font-size: 20px; font-weight: 700; }
-.welcome-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.welcome-choices button { min-height: 64px; padding: 12px 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; text-align: center; }
-.welcome-choices button:first-child { background: var(--ink); color: #fff; }
-.welcome-choices b { font-size: 17px; }
-.welcome-choices button:hover { transform: translateY(-1px); }
-.welcome-note { margin-top: auto !important; padding-top: 40px; font-size: 13px; color: var(--muted); }
-@media (max-width: 420px) { .welcome-choices { grid-template-columns: 1fr; } }
+/* 歡迎頁:置中的歡迎卡片,圓角、柔和陰影、背景模糊,不像系統提示 */
+.welcome { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 20px; overflow: auto;
+  background: rgba(241, 243, 245, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: swap .25s ease-out; }
+.welcome-box { width: min(100%, 440px); padding: 34px 28px 24px; background: #fff; border-radius: 20px; text-align: center;
+  box-shadow: 0 24px 60px rgba(26, 32, 39, .16), 0 2px 6px rgba(26, 32, 39, .06); }
+.welcome-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.welcome-dots i { width: 12px; height: 12px; border-radius: 50%; }
+.welcome-box h2 { margin: 0 0 10px; font-size: 26px; line-height: 1.25; }
+.welcome-box p { margin: 0 0 10px; line-height: 1.7; }
+.welcome-q { margin: 22px 0 12px !important; font-size: 17px; font-weight: 700; }
+.welcome-choices { display: grid; gap: 10px; }
+.welcome-choices button { min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+.welcome-choices button:first-child { border-color: var(--ink); background: var(--ink); color: #fff; }
+.welcome-choices button:hover { transform: translateY(-1px); border-color: var(--ink); }
+.welcome-choices b { font-size: 16px; }
+.welcome-note { margin: 18px 0 0 !important; font-size: 12px; line-height: 1.6 !important; color: var(--muted); }
