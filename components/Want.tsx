@@ -139,20 +139,22 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
         )}
       </p>
       <ul className="coupons swap" key={JSON.stringify([picks, levels, county, needPgy, sort])}>
-        {list.slice(0, 120).map(({ c, hit, sum }) => {
-          const shown = want.length ? want : depts.filter((d) => has(c, d.slug)).sort((a, b) => seats(c.dept[b.slug]?.cell ?? null) - seats(c.dept[a.slug]?.cell ?? null)).slice(0, 4);
-          const combo = shown.map((d, i) => (
-            <span key={d.slug} className={has(c, d.slug) ? "" : "miss"}>{i > 0 && " + "}{d.name} {has(c, d.slug) ? label(c.dept[d.slug]?.cell ?? null) : "無"}</span>));
+        {list.slice(0, 120).map(({ c, sum }) => {
+          // 「一定要有」列在第一行;「有的話更好」只寫這家有的,放在「另有」那行,沒有的不寫
+          const fmt = (d: { slug: string; name: string }) => `${d.name} ${label(c.dept[d.slug]?.cell ?? null)}`;
+          const extra = nice.filter((d) => has(c, d.slug));
+          const shown = must.length ? must : nice.length ? extra : depts.filter((d) => has(c, d.slug)).sort((a, b) => seats(c.dept[b.slug]?.cell ?? null) - seats(c.dept[a.slug]?.cell ?? null)).slice(0, 4);
+          const combo = shown.map((d, i) => <span key={d.slug}>{i > 0 && " + "}{fmt(d)}</span>);
           const href = c.pgy ? `/hospital/${c.slug}/` : null;
           const name = href ? <Link href={href}>{c.short}</Link> : c.short;
           return (
             <li key={c.slug} className="coupon" style={{ "--c": levelColor(c.level) } as React.CSSProperties}>
               <div className="coupon-head">
                 <span className="coupon-name">{name}<LevelTag level={c.level} /></span>
-                {nice.length ? <span className="coupon-sum">{hit}<small> / {nice.length} 科符合</small></span>
-                  : !want.length && <span className="coupon-sum">{sum}<small> 名專科</small></span>}
+                {!want.length && <span className="coupon-sum">{sum}<small> 名專科</small></span>}
               </div>
               <div className="coupon-combo">{combo}{!want.length && " ⋯"}</div>
+              {must.length > 0 && extra.length > 0 && <div className="coupon-extra">另有：{extra.map(fmt).join("、")}</div>}
               <div className="coupon-meta">{c.county}{c.pgy?.current ? `，PGY1 ${c.pgy.n}` : "，無 PGY"}</div>
             </li>
           );
