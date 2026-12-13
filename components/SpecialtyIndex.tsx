@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Trend from "./Trend";
 
 export type Row = { slug: string; name: string; points: { year: number; total: number }[] };
 
 export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
+  const router = useRouter();
   const [mode, setMode] = useState<"bars" | "table">("table");
   const [sort, setSort] = useState<"order" | "latest" | "diff">("order");
   useEffect(() => { if (new URLSearchParams(location.search).get("mode") === "bars") setMode("bars"); }, []);
@@ -24,6 +26,7 @@ export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
         <button type="button" aria-pressed={mode === "table"} onClick={() => pick("table")}>表格</button>
         <button type="button" aria-pressed={mode === "bars"} onClick={() => pick("bars")}>長條圖</button>
       </div>
+      {mode === "table" && <p className="small muted">點任一科看各醫院的名額。</p>}
       {mode === "table" ? (
         <div className="scroll">
           <table className="rows">
@@ -35,16 +38,18 @@ export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
                     ? <button type="button" className="sort" aria-pressed={sort === "latest"} onClick={() => setSort("latest")}>{y}</button> : y}</th>
                 ))}
                 <th className="num"><button type="button" className="sort" aria-pressed={sort === "diff"} onClick={() => setSort("diff")}>{years[0]}→{years.at(-1)}</button></th>
+                <th aria-hidden="true" />
               </tr>
             </thead>
             <tbody>
               {sorted.map((r) => {
                 const d = diff(r);
                 return (
-                  <tr key={r.slug}>
+                  <tr key={r.slug} className="go" onClick={() => router.push(`/specialty/${r.slug}/`)}>
                     <th scope="row"><Link href={`/specialty/${r.slug}/`}>{r.name}</Link></th>
                     {r.points.map((p) => <td key={p.year} className="num">{p.total}</td>)}
                     <td className={`num ${d < 0 ? "down" : d > 0 ? "up" : "muted"}`}>{d > 0 ? `+${d}` : d === 0 ? "持平" : d}</td>
+                    <td className="chev" aria-hidden="true">›</td>
                   </tr>
                 );
               })}

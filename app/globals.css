@@ -245,3 +245,9 @@ summary:hover { color: var(--muted); }
   .grid th:first-child { padding-right: 10px; }
 }
 .rows-wrap .rows thead th { white-space: nowrap; }
+/* 整列可點:滑過整列變色、右側箭頭,讓人知道能點進去 */
+tr.go { cursor: pointer; }
+tr.go:hover > *, tr.go:active > * { background: var(--soft); }
+tr.go th a { color: var(--ink); font-weight: 700; text-decoration: none; }
+tr.go td.chev { width: 1%; padding-left: 4px; color: var(--muted); font-size: 20px; line-height: 1; vertical-align: middle; }
+tr.go:hover td.chev { color: var(--ink); }
