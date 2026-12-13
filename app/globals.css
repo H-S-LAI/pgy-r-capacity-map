@@ -391,3 +391,6 @@ table.compact th, table.compact td { padding-right: 24px; }
   .map-split .map { height: min(78vh, 680px); }
   .map-list { margin-top: 0; max-width: 380px; }
 }
+/* 我想要的分享按鈕:跟在「共 N 家」後面,方角細線 */
+.count .share { margin-left: 12px; padding: 2px 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: inherit; font-size: 14px; border-radius: 0; cursor: pointer; }
+.count .share:hover { background: var(--ink); color: #fff; }

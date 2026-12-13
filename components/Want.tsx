@@ -41,7 +41,7 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
     if (county) q.set("county", county);
     if (needPgy) q.set("pgy", "1");
     if (sort === "pgy") q.set("sort", "pgy");
-    history.replaceState(history.state, "", q.size ? `?${q}` : location.pathname);
+    history.replaceState(history.state, "", q.size ? `?${q.toString().replace(/%2C/g, ",")}` : location.pathname);
   }, [ready, picks, levels, county, needPgy, sort]);
 
   // 點已在目前這組的科別=取消;點另一組的科別=移到目前這組
@@ -67,6 +67,22 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
     // 「有的話更好」符合越多科越前面;同分再依 PGY 或專科總名額
     .sort((a, b) => b.hit - a.hit || (sort === "pgy" ? (b.c.pgy?.n ?? -1) - (a.c.pgy?.n ?? -1) : b.sum - a.sum) || countyRank(a.c.county) - countyRank(b.c.county)),
   [cards, must, nice, levels, county, needPgy, sort, depts]);
+
+  // 分享:預設一句「我發現某醫院有某科幾名」,連結帶目前的選項,打開就是同一個畫面
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const top = list[0]?.c;
+    if (!top) return;
+    const parts = want.filter((d) => has(top, d.slug)).map((d) => `${d.name} ${label(top.dept[d.slug]?.cell ?? null)} 名`.replace(" 共用 名", " 名（共用）"));
+    const text = `嘿，我發現${top.short}有${parts.join("、")}住院醫師訓練容額（${year} 學年度）` +
+      (list.length > 1 ? `，符合條件的醫院全台共 ${list.length} 家。` : "。");
+    const url = location.href;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: "PGY/R 容額地圖", text, url }); } catch { /* 使用者取消 */ }
+      return;
+    }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* 無法複製 */ }
+  };
 
   const reset = () => { setPicks({}); setMode("must"); setLevels([]); setCounty(""); setNeedPgy(false); setSort("sum"); };
 
@@ -110,7 +126,11 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
         <button type="button" className="chip reset" onClick={reset}>重置</button>
       </div>
 
-      <p className="count">{list.length ? `共 ${list.length} 家` : "沒有符合的醫院，少選一科或放寬層級試試。"}</p>
+      <p className="count">{list.length ? `共 ${list.length} 家` : "沒有符合的醫院，少選一科或放寬層級試試。"}
+        {list.length > 0 && want.length > 0 && (
+          <button type="button" className="share" onClick={share} aria-live="polite">{copied ? "已複製文字與連結" : "分享"}</button>
+        )}
+      </p>
       <ul className="coupons swap" key={JSON.stringify([picks, levels, county, needPgy, sort])}>
         {list.slice(0, 120).map(({ c, hit, sum }) => {
           const shown = want.length ? want : depts.filter((d) => has(c, d.slug)).sort((a, b) => seats(c.dept[b.slug]?.cell ?? null) - seats(c.dept[a.slug]?.cell ?? null)).slice(0, 4);
