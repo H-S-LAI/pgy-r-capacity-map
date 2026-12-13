@@ -37,7 +37,7 @@ export default async function Page({ params }: Props) {
   });
   return (
     <>
-      <p><Link href="/">← 回找醫院</Link></p>
+      <p><Link href="/">← 回名額地圖</Link></p>
       <div className="hosp-head" style={{ "--c": levelColor(h.level) } as React.CSSProperties}>
       <h1>{h.short} <LevelTag level={h.level} /></h1>
       <p className="muted">{h.key}</p>

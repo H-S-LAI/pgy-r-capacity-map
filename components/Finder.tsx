@@ -70,11 +70,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
               <thead>
                 <tr>
                   <th><button type="button" className="sort" aria-pressed={sortKey === "county"} onClick={() => setSortKey("county")}>醫院</button></th>
-                  <th className="num">
-                    {showPgy && <button type="button" className="sort" aria-pressed={sortKey === "pgy"} onClick={() => setSortKey("pgy")}>{pgyYear} PGY1</button>}
-                    {showPgy && dept && " / "}
-                    {dept && <button type="button" className="sort" aria-pressed={sortKey === "dept"} onClick={() => setSortKey("dept")}>{deptYear} {deptName}</button>}
-                  </th>
+                  <th className="num">{dept && deptYear !== pgyYear ? "名額" : `${pgyYear} 學年度名額`}</th>
                 </tr>
               </thead>
               <tbody>
@@ -85,10 +81,12 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
                     <tr key={c.slug}>
                       <th scope="row"><Link href={hrefOf(c)}>{c.short}</Link><LevelTag level={c.level} /><div className="small muted">{c.county}</div></th>
                       <td className="num">
-                        {showPgy && <div>{c.pgy?.current ? <b>{c.pgy.n}</b> : <span className="small muted">{c.pgy ? "PGY1 未列" : "無 PGY"}</span>}</div>}
-                        {d && <div className={hasSeats(d.cell) ? "strong" : "muted small"}>
-                          {!d.cell ? "未列" : d.cell.own === null && d.cell.shared.length ? `${d.cell.shared[0].n} 共用` : `${cellText(d.cell)} 名`}
-                        </div>}
+                        {showPgy && <div className="val-line"><span className="val-k">PGY1</span>
+                          {c.pgy?.current ? <b>{c.pgy.n}</b> : <span className="small muted">{c.pgy ? "本年未列" : "無"}</span>}</div>}
+                        {d && <div className="val-line"><span className="val-k">{deptName}</span>
+                          {!d.cell ? <span className="small muted">未列</span>
+                            : d.cell.own === null && d.cell.shared.length ? <b>{d.cell.shared[0].n}<small className="muted"> 共用</small></b>
+                            : <b className={hasSeats(d.cell) ? "" : "muted"}>{cellText(d.cell)}</b>}</div>}
                       </td>
                     </tr>
                   );
@@ -111,8 +109,9 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
             <option value="">PGY</option>
             {depts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
           </select></span>
-          {dept ? " 住院醫師訓練容額" : " 訓練容額"}
+          {" 住院醫師訓練容額"}
         </p>
+        <p className="ask-hint">116 學年度尚未公告，僅列出 {pgyYear} 學年度名額。</p>
         <div className="ask-sub">
           {dept && <label className="check">
             <input type="checkbox" checked={pgyOn} onChange={(e) => setShowPgy(e.target.checked)} />同時顯示 PGY
@@ -124,10 +123,10 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
         </div>
       </div>
       <p className="count">{!showPgy
-        ? (dept ? `${list.length} 家醫院列在 ${depts.find((d) => d.slug === dept)?.year} 學年度${deptName}公告` : "")
+        ? (dept ? `共 ${list.length} 家，列於 ${depts.find((d) => d.slug === dept)?.year} 學年度${deptName}公告` : "")
         : dept
-          ? `${list.length} 家，PGY 訓練醫院 ${pgyCount} 家，另有 ${list.length - pgyCount} 家只有${deptName}容額`
-          : `${list.length} 家 PGY 訓練醫院`}</p>
+          ? `共 ${list.length} 家：PGY 訓練醫院 ${pgyCount} 家，僅有${deptName}容額 ${list.length - pgyCount} 家`
+          : `共 ${list.length} 家 PGY 訓練醫院`}</p>
 
       <div className="swap" key={view === "map" ? "map" : `list-${county}-${dept}-${showPgy}`}>
       {!showPgy && !dept ? (
@@ -145,9 +144,9 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
               <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>))}
             {list.some((c) => !c.level) && <span><i style={{ background: NO_LEVEL_COLOR }} />無評鑑層級資料</span>}
           </p>
-          <p className="muted">顏色代表評鑑層級,圓點大小代表{dept ? `${deptName}名額` : " PGY1 名額"}{showPgy && dept ? `;空心代表${deptName}為 0 名或公告未列` : ""}。</p>
+          <p className="muted">顏色：評鑑層級；圓點大小：{dept ? `${deptName}名額` : "PGY1 名額"}{showPgy && dept ? `；空心：${deptName} 0 名或未列於公告` : ""}。</p>
           {noCoord.length > 0 && (
-            <p className="muted">{noCoord.length} 家還沒有座標,沒有畫在地圖上:{noCoord.map((c) => c.short).join("、")}</p>
+            <p className="muted">{noCoord.length} 家尚無座標，未標示於地圖：{noCoord.map((c) => c.short).join("、")}</p>
           )}
           <div style={{ marginTop: 20 }}>{rowsTable}</div>
         </>

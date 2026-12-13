@@ -1,20 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import Trend from "./Trend";
+import { useState } from "react";
 
 export type Row = { slug: string; name: string; points: { year: number; total: number }[] };
 
 export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"bars" | "table">("table");
   const [sort, setSort] = useState<"order" | "latest" | "diff">("order");
-  useEffect(() => { if (new URLSearchParams(location.search).get("mode") === "bars") setMode("bars"); }, []);
-  const pick = (m: "bars" | "table") => {
-    setMode(m);
-    history.replaceState(history.state, "", m === "bars" ? "?mode=bars" : location.pathname);
-  };
   const years = rows[0]?.points.map((p) => p.year) ?? [];
   const last = (r: Row) => r.points.at(-1)?.total ?? 0;
   const diff = (r: Row) => last(r) - (r.points[0]?.total ?? 0);
@@ -22,12 +15,7 @@ export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
 
   return (
     <>
-      <div className="seg small-seg" role="group" aria-label="顯示方式">
-        <button type="button" aria-pressed={mode === "table"} onClick={() => pick("table")}>表格</button>
-        <button type="button" aria-pressed={mode === "bars"} onClick={() => pick("bars")}>長條圖</button>
-      </div>
-      {mode === "table" && <p className="small muted">點任一科看各醫院的名額。</p>}
-      {mode === "table" ? (
+      <h2>全台各科名額，{years[0]}–{years.at(-1)} 學年度</h2>
         <div className="scroll">
           <table className="rows">
             <thead>
@@ -56,16 +44,6 @@ export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
             </tbody>
           </table>
         </div>
-      ) : (
-        <ul className="cards">
-          {rows.map((r) => (
-            <li key={r.slug} className="card">
-              <Link href={`/specialty/${r.slug}/`} className="card-name">{r.name}</Link>
-              <Trend label={r.name} points={r.points} />
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }

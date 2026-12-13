@@ -42,7 +42,7 @@ export default function ReportForm() {
         信箱
       </label>
       <textarea id="report-text" rows={3} value={text} onChange={(e) => { setText(e.target.value); setState("idle"); }}
-        placeholder="哪家醫院、哪一科、哪一年，正確應該是多少" maxLength={MAX} />
+        placeholder="資料錯誤、功能建議、資訊更新或其他回饋，都可以寫在這裡" maxLength={MAX} />
       <input className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
       <div className="report-row">
         <button type="submit" disabled={!text.trim() || state === "sending"}>{state === "sending" ? "送出中" : "送出"}</button>

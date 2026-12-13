@@ -42,8 +42,8 @@ export default function HospitalTables({ pgy, rows, specYears }: {
     <>
       <section>
         <h2>PGY1 歷年名額</h2>
-        <table>
-          <thead><tr><th>學年度</th><th className="num">名額</th><th>公告日期</th><th>來源</th></tr></thead>
+        <table className="compact">
+          <thead><tr><th>學年度</th><th className="num">名額</th></tr></thead>
           <tbody>
             {pgyYears.map((y) => {
               const p = pgy[y];
@@ -55,8 +55,6 @@ export default function HospitalTables({ pgy, rows, specYears }: {
                     {p.original !== null && <div className="small muted">原核定 {p.original}</div>}
                     {p.military !== null && <div className="small muted">軍費生 {p.military}(依備註)</div>}
                   </td>
-                  <td>{p.date}{(y === 109 || y === 110) && <div className="small muted">取自 PGY2 修正公告</div>}</td>
-                  <td><a href={p.url} {...ext} title={p.file}>PDF</a></td>
                 </tr>
               );
             })}
@@ -67,7 +65,7 @@ export default function HospitalTables({ pgy, rows, specYears }: {
 
       <section>
         <h2>各科專科容額</h2>
-        <p className="muted small">0 表示列在公告但沒有名額，— 表示該年公告沒有列這家。「共用」：公告把同一組幾家醫院合給一個名額，沒有分到各院。點數字下載公告 ZIP，點科名看全台。</p>
+        <p className="muted small">0：列於公告但無名額；—：該年度未列於公告；共用：數家醫院合計名額，未分至各院。點數字可下載公告 ZIP，點科名可看全台。</p>
         <MoreYears all={all} onToggle={() => setAll(!all)} />
         <div className="scroll">
           <table className="grid">
@@ -99,7 +97,16 @@ export default function HospitalTables({ pgy, rows, specYears }: {
           </details>
         )}
         <details>
-          <summary>各數字的公告文號與 PDF 檔名</summary>
+          <summary>PGY1 公告日期與 PDF</summary>
+          <ul className="remarks">
+            {Object.keys(pgy).map(Number).sort((a, b) => b - a).map((y) => (
+              <li key={y}>{y} 學年度：{pgy[y].date} 公告，<a href={pgy[y].url} {...ext} title={pgy[y].file}>PDF</a>
+                {(y === 109 || y === 110) && "（取自 PGY2 修正公告）"}</li>
+            ))}
+          </ul>
+        </details>
+        <details>
+          <summary>專科容額公告文號與檔名</summary>
           {shown.map((r) => (
             <details key={r.slug} className="nested">
               <summary>{r.name}</summary>
