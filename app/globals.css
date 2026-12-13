@@ -379,8 +379,10 @@ table.compact th, table.compact td { padding-right: 24px; }
 .rows tr.pgy-row > * { border-bottom: 2px solid var(--ink); font-weight: 600; }
 .andor .bool { font-size: 12px; font-weight: 500; opacity: .75; }
 /* 電腦版滑過地圖圓點的提示:方角細線,不用陰影 */
-.map .leaflet-tooltip.dot-tip { border-radius: 0; box-shadow: none; border: 1px solid #0b0b0b; color: #0b0b0b; padding: 4px 8px; font-size: 13px; line-height: 1.45; }
-.map .leaflet-tooltip.dot-tip::before { display: none; }
+/* 外觀比照點一下的彈出視窗:白底圓角、陰影、下方小箭頭 */
+.map .leaflet-tooltip.dot-tip { border: 0; border-radius: 12px; box-shadow: 0 3px 14px rgba(0,0,0,.4); background: #fff; color: #0b0b0b; padding: 12px 20px; font-size: 14px; line-height: 1.4; }
+.map .leaflet-tooltip.dot-tip strong { display: block; margin-bottom: 2px; }
+.map .leaflet-tooltip-top.dot-tip::before { border-top-color: #fff; border-width: 8px; margin-left: -8px; margin-bottom: -16px; }
 /* 電腦版地圖頁:地圖在左、列表在右,捲動列表時地圖固定,滑過列表才看得到地圖上的點 */
 .map-list { margin-top: 20px; }
 @media (min-width: 900px) {

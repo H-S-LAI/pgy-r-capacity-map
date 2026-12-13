@@ -45,8 +45,8 @@ export default function MapView({ points, highlight }: { points: Point[]; highli
       if (hover) {
         const tip = document.createElement("div");
         tip.appendChild(document.createElement("strong")).textContent = p.name;
-        for (const line of p.lines.slice(1)) tip.appendChild(document.createElement("div")).textContent = line;
-        m.bindTooltip(tip, { direction: "top", offset: [0, -r], className: "dot-tip" });
+        for (const line of p.lines) tip.appendChild(document.createElement("div")).textContent = line;
+        m.bindTooltip(tip, { direction: "top", offset: [0, -r - 4], className: "dot-tip" });
       }
       markers.current.set(p.slug, { m, r, weight: 2, color });
     }
