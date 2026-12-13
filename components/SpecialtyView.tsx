@@ -82,11 +82,6 @@ export default function SpecialtyView({ name, rows, sources }: { name: string; r
                           </details>
                         )}
                         {tb && <div>{tb}</div>}
-                        {names.size > 0 && (
-                          <details><summary>公告名稱</summary>
-                            {[...names].map(([t, ys]) => <div key={t}>{yearRange(ys)}:{t}</div>)}
-                          </details>
-                        )}
                         {notes.size > 0 && (
                           <details><summary>備註</summary>
                             {[...notes].map(([t, ys]) => <div key={t}>{yearRange(ys)}:{t}</div>)}
