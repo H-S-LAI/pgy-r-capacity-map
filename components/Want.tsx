@@ -1,15 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { type Cell, COUNTIES, LEVELS, countyRank, levelColor } from "@/lib/util";
+import { type Cell, LEVELS, countyRank, inArea, levelColor } from "@/lib/util";
+import AreaSelect from "./AreaSelect";
 import type { Card } from "./Finder";
 import LevelTag from "./LevelTag";
 
-type Pick = "want" | "no";
+type Pick = "must" | "nice";
 const seats = (c: Cell) => (c ? (c.own ?? 0) + c.shared.reduce((t, s) => t + s.n, 0) : 0);
 const label = (c: Cell) => (!c ? "" : c.own === null && c.shared.length ? `${c.shared[0].n} 共用` : String(seats(c)));
 
-// 參考速食店優惠券網站:點科別按鈕挑「要」或「不要」,列出符合的醫院與組合
+// 參考速食店優惠券網站:科別點一下是「一定要」(沒有就不列),點兩下是「有更好」(有的排前面),點三下取消
 export default function Want({ cards, depts, year }: { cards: Card[]; depts: { slug: string; name: string }[]; year: number }) {
   const [picks, setPicks] = useState<Record<string, Pick>>({});
   const [levels, setLevels] = useState<string[]>([]);
@@ -21,7 +22,8 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const p: Record<string, Pick> = {};
-    for (const s of (q.get("want") ?? "").split(",").filter(Boolean)) p[s] = "want";
+    for (const s of (q.get("want") ?? "").split(",").filter(Boolean)) p[s] = "must";
+    for (const s of (q.get("plus") ?? "").split(",").filter(Boolean)) p[s] = "nice";
     setPicks(p);
     setLevels((q.get("level") ?? "").split(",").filter(Boolean));
     setCounty(q.get("county") ?? "");
@@ -32,9 +34,9 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
   useEffect(() => {
     if (!ready) return;
     const q = new URLSearchParams();
-    const want = Object.keys(picks).filter((k) => picks[k] === "want"), no = Object.keys(picks).filter((k) => picks[k] === "no");
-    if (want.length) q.set("want", want.join(","));
-    if (no.length) q.set("no", no.join(","));
+    const must = Object.keys(picks).filter((k) => picks[k] === "must"), nice = Object.keys(picks).filter((k) => picks[k] === "nice");
+    if (must.length) q.set("want", must.join(","));
+    if (nice.length) q.set("plus", nice.join(","));
     if (levels.length) q.set("level", levels.join(","));
     if (county) q.set("county", county);
     if (needPgy) q.set("pgy", "1");
@@ -44,42 +46,45 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
 
   const cycle = (slug: string) => setPicks((p) => {
     const next = { ...p };
-    if (p[slug]) delete next[slug]; else next[slug] = "want";
+    if (!p[slug]) next[slug] = "must"; else if (p[slug] === "must") next[slug] = "nice"; else delete next[slug];
     return next;
   });
-  const want = depts.filter((d) => picks[d.slug] === "want");
-  const no = depts.filter((d) => picks[d.slug] === "no");
+  const must = depts.filter((d) => picks[d.slug] === "must");
+  const nice = depts.filter((d) => picks[d.slug] === "nice");
+  const want = [...must, ...nice];
+  const has = (c: Card, slug: string) => seats(c.dept[slug]?.cell ?? null) > 0;
   const levelOpts = [...LEVELS.map((l) => l.name), "其他"];
 
   const list = useMemo(() => cards
-    .filter((c) => want.every((d) => seats(c.dept[d.slug]?.cell ?? null) > 0))
-    .filter((c) => no.every((d) => seats(c.dept[d.slug]?.cell ?? null) === 0))
+    .filter((c) => must.every((d) => has(c, d.slug)))
     .filter((c) => !levels.length || levels.includes(c.level ?? "其他"))
-    .filter((c) => !county || c.county === county)
+    .filter((c) => inArea(c.county, county))
     .filter((c) => !needPgy || !!c.pgy?.current)
-    .filter((c) => want.length > 0 || Object.values(c.dept).some((d) => seats(d.cell) > 0))
-    .map((c) => ({ c, sum: (want.length ? want : depts).reduce((t, d) => t + seats(c.dept[d.slug]?.cell ?? null), 0) }))
-    .sort((a, b) => (sort === "pgy" ? (b.c.pgy?.n ?? -1) - (a.c.pgy?.n ?? -1) : b.sum - a.sum) || countyRank(a.c.county) - countyRank(b.c.county)),
-  [cards, want, no, levels, county, needPgy, sort, depts]);
+    .filter((c) => must.length > 0 || nice.some((d) => has(c, d.slug)) || (!nice.length && Object.values(c.dept).some((d) => seats(d.cell) > 0)))
+    .map((c) => ({ c, hit: nice.filter((d) => has(c, d.slug)).length, sum: depts.reduce((t, d) => t + seats(c.dept[d.slug]?.cell ?? null), 0) }))
+    // 有更好的科別符合越多越前面;同分再依 PGY 或專科總名額
+    .sort((a, b) => b.hit - a.hit || (sort === "pgy" ? (b.c.pgy?.n ?? -1) - (a.c.pgy?.n ?? -1) : b.sum - a.sum) || countyRank(a.c.county) - countyRank(b.c.county)),
+  [cards, must, nice, levels, county, needPgy, sort, depts]);
 
   const reset = () => { setPicks({}); setLevels([]); setCounty(""); setNeedPgy(false); setSort("sum"); };
 
   return (
     <>
       <div className="ask">
-        <p className="ask-line">我想要{want.length ? `有 ${want.map((d) => d.name).join("、")} 容額` : "⋯"}的
+        <p className="ask-line">我想要{must.length ? `有 ${must.map((d) => d.name).join("、")} 容額` : nice.length ? "" : "⋯"}的
           {levels.length ? levelOpts.filter((l) => levels.includes(l)).map((l, i) => (
             <span key={l}>{i > 0 && "、"}<span className="lv-word" style={{ "--c": levelColor(l === "其他" ? null : l) } as React.CSSProperties}>{l === "其他" ? "其他醫院" : l}</span></span>
           )) : "醫院"}
           {county && `，在${county}`}
+          {nice.length > 0 && <>，有 <span className="nice-word">{nice.map((d) => d.name).join("、")}</span> 更好</>}
         </p>
-        <p className="ask-hint">點選想要的科別，可複選。名額為 {year} 學年度公告。</p>
+        <p className="ask-hint">科別點一下為一定要，點兩下為＋有更好（符合越多排越前面），點三下取消。名額為 {year} 學年度公告。</p>
       </div>
 
       <div className="chips" role="group" aria-label="科別">
         {depts.map((d) => (
           <button key={d.slug} type="button" className="chip" data-state={picks[d.slug] ?? "off"} onClick={() => cycle(d.slug)}
-            aria-pressed={picks[d.slug] === "want"}>
+            aria-pressed={!!picks[d.slug]} title={picks[d.slug] === "must" ? "一定要" : picks[d.slug] === "nice" ? "有更好" : undefined}>
             {d.name}
           </button>
         ))}
@@ -94,26 +99,26 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
         ))}
       </div>
       <div className="chips">
-        <span className="pick"><select aria-label="縣市" value={county} onChange={(e) => setCounty(e.target.value)}>
-          <option value="">全台</option>
-          {COUNTIES.filter((n) => cards.some((c) => c.county === n)).map((n) => <option key={n}>{n}</option>)}
-        </select></span>
+        <span className="pick"><AreaSelect value={county} onChange={setCounty} counties={cards.map((c) => c.county)} /></span>
         <button type="button" className="chip" data-state={needPgy ? "want" : "off"} onClick={() => setNeedPgy(!needPgy)}>要有 PGY</button>
         <button type="button" className="chip reset" onClick={reset}>重置</button>
       </div>
 
       <p className="count">{list.length ? `共 ${list.length} 家` : "沒有符合的醫院，少選一科或放寬層級試試。"}</p>
       <ul className="coupons swap" key={JSON.stringify([picks, levels, county, needPgy, sort])}>
-        {list.slice(0, 120).map(({ c, sum }) => {
-          const combo = (want.length ? want : depts.filter((d) => seats(c.dept[d.slug]?.cell ?? null) > 0).sort((a, b) => seats(c.dept[b.slug]?.cell ?? null) - seats(c.dept[a.slug]?.cell ?? null)).slice(0, 4))
-            .map((d) => `${d.name} ${label(c.dept[d.slug]?.cell ?? null)}`).join(" + ");
+        {list.slice(0, 120).map(({ c, hit, sum }) => {
+          const shown = want.length ? want : depts.filter((d) => has(c, d.slug)).sort((a, b) => seats(c.dept[b.slug]?.cell ?? null) - seats(c.dept[a.slug]?.cell ?? null)).slice(0, 4);
+          const combo = shown.map((d, i) => (
+            <span key={d.slug} className={has(c, d.slug) ? "" : "miss"}>{i > 0 && " + "}{d.name} {has(c, d.slug) ? label(c.dept[d.slug]?.cell ?? null) : "無"}</span>));
           const href = c.pgy ? `/hospital/${c.slug}/` : null;
           const name = href ? <Link href={href}>{c.short}</Link> : c.short;
           return (
             <li key={c.slug} className="coupon" style={{ "--c": levelColor(c.level) } as React.CSSProperties}>
               <div className="coupon-head">
                 <span className="coupon-name">{name}<LevelTag level={c.level} /></span>
-                <span className="coupon-sum">{sum}<small>{want.length ? " 名" : " 名專科"}</small></span>
+                {nice.length > 0
+                  ? <span className="coupon-sum">{hit}<small> / {nice.length} 科有更好</small></span>
+                  : !must.length && <span className="coupon-sum">{sum}<small> 名專科</small></span>}
               </div>
               <div className="coupon-combo">{combo}{!want.length && " ⋯"}</div>
               <div className="coupon-meta">{c.county}{c.pgy?.current ? `，PGY1 ${c.pgy.n}` : "，無 PGY"}</div>

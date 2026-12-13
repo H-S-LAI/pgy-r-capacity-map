@@ -5,7 +5,7 @@ import { useState } from "react";
 
 export type Row = { slug: string; name: string; points: { year: number; total: number }[] };
 
-export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
+export default function SpecialtyIndex({ rows, pgy }: { rows: Row[]; pgy: Row["points"] }) {
   const router = useRouter();
   const [sort, setSort] = useState<"order" | "latest" | "diff">("order");
   const years = rows[0]?.points.map((p) => p.year) ?? [];
@@ -15,7 +15,7 @@ export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
 
   return (
     <>
-      <h2>全台各科名額，{years[0]}–{years.at(-1)} 學年度</h2>
+      <h2>全台 PGY 及各科名額，{years[0]}–{years.at(-1)} 學年度</h2>
         <div className="scroll">
           <table className="rows">
             <thead>
@@ -30,6 +30,20 @@ export default function SpecialtyIndex({ rows }: { rows: Row[] }) {
               </tr>
             </thead>
             <tbody>
+              {(() => {
+                // PGY1 固定在第一列,不參與排序;沒有單獨頁面,不可點
+                const byYear = new Map(pgy.map((p) => [p.year, p.total]));
+                const first = byYear.get(years[0]), lastN = byYear.get(years.at(-1)!);
+                const d = first !== undefined && lastN !== undefined ? lastN - first : null;
+                return (
+                  <tr className="pgy-row">
+                    <th scope="row">PGY1</th>
+                    {years.map((y) => <td key={y} className="num">{byYear.get(y) ?? "—"}</td>)}
+                    <td className={`num ${d === null ? "muted" : d < 0 ? "down" : d > 0 ? "up" : "muted"}`}>{d === null ? "—" : d > 0 ? `+${d}` : d === 0 ? "持平" : d}</td>
+                    <td aria-hidden="true" />
+                  </tr>
+                );
+              })()}
               {sorted.map((r) => {
                 const d = diff(r);
                 return (

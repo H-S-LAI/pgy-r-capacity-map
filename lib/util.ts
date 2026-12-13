@@ -65,3 +65,14 @@ export const LEVELS: { name: string; color: string }[] = [
 ];
 export const NO_LEVEL_COLOR = "#8a9099";
 export const levelColor = (level: string | null) => LEVELS.find((l) => l.name === level)?.color ?? NO_LEVEL_COLOR;
+
+// 北中南東:選區域等於一次選該區所有縣市(依國發會區域劃分)
+export const REGIONS: { name: string; counties: string[] }[] = [
+  { name: "北部", counties: ["基隆市", "臺北市", "新北市", "桃園市", "新竹市", "新竹縣", "宜蘭縣"] },
+  { name: "中部", counties: ["苗栗縣", "臺中市", "彰化縣", "南投縣", "雲林縣"] },
+  { name: "南部", counties: ["嘉義市", "嘉義縣", "臺南市", "高雄市", "屏東縣"] },
+  { name: "東部", counties: ["花蓮縣", "臺東縣"] },
+];
+// area 可以是空字串(全台)、區域名稱或縣市名稱
+export const inArea = (county: string, area: string) =>
+  !area || county === area || !!REGIONS.find((r) => r.name === area)?.counties.includes(county);

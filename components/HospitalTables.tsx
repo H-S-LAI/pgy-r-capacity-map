@@ -4,6 +4,7 @@ import { useState } from "react";
 import { type Cell, cellText, yearList, yearRange } from "@/lib/util";
 import type { PgyYear } from "@/lib/types";
 import MoreYears from "./MoreYears";
+import Terms from "./Terms";
 
 export type DeptRow = {
   slug: string; name: string;
@@ -61,6 +62,7 @@ export default function HospitalTables({ pgy, rows, specYears }: {
           </tbody>
         </table>
         {Object.keys(pgy).some((y) => Number(y) < 111) && <MoreYears all={allPgy} onToggle={() => setAllPgy(!allPgy)} />}
+        {pgyYears.some((y) => pgy[y].original !== null) && <Terms keys={["原核定"]} />}
       </section>
 
       <section>
@@ -94,6 +96,8 @@ export default function HospitalTables({ pgy, rows, specYears }: {
           <details>
             <summary>備註({remarks.length})</summary>
             <ul className="remarks">{remarks.map((t) => <li key={t}>{t}</li>)}</ul>
+            {remarks.some((t) => t.includes("偏遠") || t.includes("結核")) &&
+              <Terms keys={[...(remarks.some((t) => t.includes("偏遠")) ? ["偏遠地區支援"] : []), ...(remarks.some((t) => t.includes("結核")) ? ["結核病計畫"] : [])]} />}
           </details>
         )}
         <details>

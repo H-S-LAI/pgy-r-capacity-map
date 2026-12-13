@@ -2,8 +2,10 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { type Cell, COUNTIES, LEVELS, NO_LEVEL_COLOR, cellText, countyRank, hasSeats, levelColor, seatsOf } from "@/lib/util";
+import { type Cell, LEVELS, NO_LEVEL_COLOR, cellText, countyRank, hasSeats, inArea, levelColor, seatsOf } from "@/lib/util";
+import AreaSelect from "./AreaSelect";
 import LevelTag from "./LevelTag";
+import Terms from "./Terms";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <p className="muted">地圖載入中</p> });
 
@@ -18,7 +20,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
   const [view, setView] = useState<"list" | "map">("map");
   const [county, setCounty] = useState("");
   const [dept, setDept] = useState("");
-  const [sortKey, setSortKey] = useState<"county" | "pgy" | "spec" | "dept">("county");
+  const [sortKey, setSortKey] = useState<"county" | "seats">("county");
   const [pgyOn, setShowPgy] = useState(true); // 關掉給已過 PGY、只看住院醫師容額的人用
   const [ready, setReady] = useState(false);
 
@@ -28,6 +30,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
     setCounty(q.get("county") ?? "");
     setDept(q.get("dept") ?? "");
     setShowPgy(q.get("pgy") !== "0");
+    if (q.get("sort") === "seats") setSortKey("seats");
     setReady(true);
   }, []);
   useEffect(() => {
@@ -37,8 +40,9 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
     if (county) q.set("county", county);
     if (dept) q.set("dept", dept);
     if (!pgyOn) q.set("pgy", "0");
+    if (sortKey === "seats") q.set("sort", "seats");
     history.replaceState(history.state, "", q.size ? `?${q}` : location.pathname);
-  }, [ready, view, county, dept, pgyOn]);
+  }, [ready, view, county, dept, pgyOn, sortKey]);
   // 科別選 PGY(不選專科)時一定顯示 PGY;選了專科才可以把 PGY 關掉
   const showPgy = pgyOn || !dept;
 
@@ -46,7 +50,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
   // 沒選科別:只列 PGY 醫院;選了科別:再加上該科公告有列、但沒有 PGY 的醫院
   // 關掉 PGY:只列該科公告有列的醫院(沒選科別就不列)
   const inScope = (c: Card) => (showPgy ? !!c.pgy || !!(dept && c.dept[dept]) : !!(dept && c.dept[dept]?.cell));
-  const list = cards.filter((c) => inScope(c) && (!county || c.county === county))
+  const list = cards.filter((c) => inScope(c) && inArea(c.county, county))
     .sort((a, b) => countyRank(a.county) - countyRank(b.county)
       || (dept ? seatsOf(b.dept[dept]?.cell ?? null) - seatsOf(a.dept[dept]?.cell ?? null) : 0)
       || Number(!!b.pgy?.current) - Number(!!a.pgy?.current) || (b.pgy?.n ?? 0) - (a.pgy?.n ?? 0));
@@ -65,17 +69,20 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
   const noCoord = list.filter((c) => !c.coord);
 
   const rowsTable = (
+          <>
           <div className="rows-wrap">
             <table className="rows">
               <thead>
                 <tr>
                   <th><button type="button" className="sort" aria-pressed={sortKey === "county"} onClick={() => setSortKey("county")}>醫院</button></th>
-                  <th className="num">{dept && deptYear !== pgyYear ? "名額" : `${pgyYear} 學年度名額`}</th>
+                  <th className="num"><button type="button" className="sort" aria-pressed={sortKey === "seats"} onClick={() => setSortKey("seats")}
+                    title={`依${dept ? deptName : "PGY1 "}名額由多到少排列`}>{dept && deptYear !== pgyYear ? "名額" : `${pgyYear} 學年度名額`}</button></th>
                 </tr>
               </thead>
               <tbody>
-                {[...list].sort((a, b) => sortKey === "pgy" ? (b.pgy?.n ?? -1) - (a.pgy?.n ?? -1)
-                  : sortKey === "dept" ? seatsOf(b.dept[dept]?.cell ?? null) - seatsOf(a.dept[dept]?.cell ?? null) : 0).map((c) => {
+                {[...list].sort((a, b) => sortKey !== "seats" ? 0
+                  : dept ? seatsOf(b.dept[dept]?.cell ?? null) - seatsOf(a.dept[dept]?.cell ?? null) || Number(!!b.dept[dept]?.cell) - Number(!!a.dept[dept]?.cell)
+                  : (b.pgy?.current ? b.pgy.n ?? 0 : -1) - (a.pgy?.current ? a.pgy.n ?? 0 : -1)).map((c) => {
                   const d = dept ? c.dept[dept] : undefined;
                   return (
                     <tr key={c.slug}>
@@ -94,16 +101,15 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
               </tbody>
             </table>
           </div>
+          {dept && <Terms keys={["0", "共用"]} />}
+          </>
   );
 
   return (
     <>
       <div className="ask">
         <p className="ask-line">列出{" "}
-          <span className="pick"><select aria-label="縣市" value={county} onChange={(e) => setCounty(e.target.value)}>
-            <option value="">全台</option>
-            {COUNTIES.filter((n) => cards.some((c) => inScope(c) && c.county === n)).map((n) => <option key={n}>{n}</option>)}
-          </select></span>
+          <span className="pick"><AreaSelect value={county} onChange={setCounty} counties={cards.filter(inScope).map((c) => c.county)} /></span>
           {" "}的醫院，看{" "}
           <span className="pick"><select aria-label="科別" value={dept} onChange={(e) => setDept(e.target.value)}>
             <option value="">PGY</option>
@@ -128,7 +134,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
           ? `共 ${list.length} 家：PGY 訓練醫院 ${pgyCount} 家，僅有${deptName}容額 ${list.length - pgyCount} 家`
           : `共 ${list.length} 家 PGY 訓練醫院`}</p>
 
-      <div className="swap" key={view === "map" ? "map" : `list-${county}-${dept}-${showPgy}`}>
+      <div className="swap" key={view === "map" ? "map" : `list-${county}-${dept}-${showPgy}-${sortKey}`}>
       {!showPgy && !dept ? (
         <p className="note">選一個科別來看各院住院醫師容額。</p>
       ) : view === "map" ? (
