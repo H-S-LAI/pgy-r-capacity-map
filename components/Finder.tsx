@@ -111,7 +111,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
             <option value="">PGY</option>
             {depts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
           </select></span>
-          {dept ? " 住院醫師訓練容額" : " 容額"}
+          {dept ? " 住院醫師訓練容額" : " 訓練容額"}
         </p>
         <div className="ask-sub">
           {dept && <label className="check">
