@@ -370,10 +370,8 @@ table.compact th, table.compact td { padding-right: 24px; }
 .terms dl > div { display: flex; gap: 12px; padding: 3px 0; border-top: 1px solid var(--line); }
 .terms dt { flex: 0 0 6.5em; font-weight: 600; }
 .terms dd { margin: 0; color: var(--muted); }
-/* 我想要:「有更好」的科別用粗框,和「一定要」的黑底分開 */
-.chip[data-state="nice"] { border: 2px solid var(--ink); font-weight: 600; padding: 2px 11.5px; }
-.chip[data-state="nice"]::before { content: "＋"; margin-right: -2px; }
-.ask-line .nice-word { font-weight: 700; }
+/* 我想要:選了多科時的「和/或」切換 */
+.andor { margin: 0 0 14px; }
 .coupon-combo .miss { color: var(--muted); }
 /* 歷年變化:PGY1 固定在第一列,和各科之間用粗線分開 */
 .rows tr.pgy-row > * { border-bottom: 2px solid var(--ink); font-weight: 600; }
