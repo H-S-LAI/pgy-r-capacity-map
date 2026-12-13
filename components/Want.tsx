@@ -6,7 +6,9 @@ import AreaSelect from "./AreaSelect";
 import type { Card } from "./Finder";
 import LevelTag from "./LevelTag";
 
+// 有沒有這科:自己有或共用都算;名額與加總:只算自己的,共用不算
 const seats = (c: Cell) => (c ? (c.own ?? 0) + c.shared.reduce((t, s) => t + s.n, 0) : 0);
+const ownSeats = (c: Cell) => (c ? c.own ?? 0 : 0);
 const label = (c: Cell) => (!c ? "" : c.own === null && c.shared.length ? `${c.shared[0].n} 共用` : String(seats(c)));
 
 // 參考速食店優惠券網站:先選「一定要有」或「有的話更好」,再點科別。一定要有:沒有就不列;有的話更好:有越多排越前面
@@ -63,9 +65,10 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
     .filter((c) => inArea(c.county, county))
     .filter((c) => !needPgy || !!c.pgy?.current)
     .filter((c) => want.length > 0 || Object.values(c.dept).some((d) => seats(d.cell) > 0))
-    .map((c) => ({ c, hit: nice.filter((d) => has(c, d.slug)).length, sum: depts.reduce((t, d) => t + seats(c.dept[d.slug]?.cell ?? null), 0) }))
-    // 「有的話更好」符合越多科越前面;同分再依 PGY 或專科總名額
-    .sort((a, b) => b.hit - a.hit || (sort === "pgy" ? (b.c.pgy?.n ?? -1) - (a.c.pgy?.n ?? -1) : b.sum - a.sum) || countyRank(a.c.county) - countyRank(b.c.county)),
+    .map((c) => ({ c, hit: nice.filter((d) => has(c, d.slug)).length, sum: depts.reduce((t, d) => t + ownSeats(c.dept[d.slug]?.cell ?? null), 0),
+      shareOnly: must.filter((d) => ownSeats(c.dept[d.slug]?.cell ?? null) === 0).length }))
+    // 一定要有的科只有共用名額的排後面;「有的話更好」符合越多科越前面;同分再依 PGY 或專科總名額
+    .sort((a, b) => a.shareOnly - b.shareOnly || b.hit - a.hit || (sort === "pgy" ? (b.c.pgy?.n ?? -1) - (a.c.pgy?.n ?? -1) : b.sum - a.sum) || countyRank(a.c.county) - countyRank(b.c.county)),
   [cards, must, nice, levels, county, needPgy, sort, depts]);
 
   // 分享:先跳出預覽視窗給使用者看內容,按「分享」才送出;文字列出全部符合的醫院,連結打開就是同一個畫面
@@ -143,7 +146,7 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
           // 「一定要有」列在第一行;「有的話更好」只寫這家有的,放在「另有」那行,沒有的不寫
           const fmt = (d: { slug: string; name: string }) => `${d.name} ${label(c.dept[d.slug]?.cell ?? null)}`;
           const extra = nice.filter((d) => has(c, d.slug));
-          const shown = must.length ? must : nice.length ? extra : depts.filter((d) => has(c, d.slug)).sort((a, b) => seats(c.dept[b.slug]?.cell ?? null) - seats(c.dept[a.slug]?.cell ?? null)).slice(0, 4);
+          const shown = must.length ? must : nice.length ? extra : depts.filter((d) => has(c, d.slug)).sort((a, b) => ownSeats(c.dept[b.slug]?.cell ?? null) - ownSeats(c.dept[a.slug]?.cell ?? null)).slice(0, 4);
           const combo = shown.map((d, i) => <span key={d.slug}>{i > 0 && " + "}{fmt(d)}</span>);
           const href = c.pgy ? `/hospital/${c.slug}/` : null;
           const name = href ? <Link href={href}>{c.short}</Link> : c.short;

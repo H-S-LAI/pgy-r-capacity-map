@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import LevelTag from "./LevelTag";
 import Trend from "./Trend";
-import { type Cell, COUNTIES, cellText, countyRank, hasSeats, yearList, yearRange } from "@/lib/util";
+import { type Cell, COUNTIES, cellText, countyRank, hasSeats, yearList, yearRange, sortSeats } from "@/lib/util";
 import MoreYears from "./MoreYears";
 
 export type Row = {
@@ -22,7 +22,7 @@ export default function SpecialtyView({ name, rows, sources }: { name: string; r
   const years = yearList(sources.map((s) => s.year), all || historic);
   const src = Object.fromEntries(sources.map((s) => [s.year, s]));
 
-  const value = (r: Row) => { const c = r.years[latest]?.cell; return c ? (c.own ?? 0) + c.shared.reduce((t, s) => t + s.n, 0) : -1; };
+  const value = (r: Row) => { const c = r.years[latest]?.cell; return c ? sortSeats(c) : -1; };
   const visible = rows.filter((r) => years.some((y) => r.years[y]));
   const list = visible.filter((r) => !county || r.county === county)
     .sort((a, b) => value(b) - value(a) || countyRank(a.county) - countyRank(b.county) || a.label.localeCompare(b.label, "zh-Hant"));

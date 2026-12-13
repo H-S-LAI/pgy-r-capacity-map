@@ -33,7 +33,10 @@ export function cellText(c: Cell) {
 }
 
 // 地圖圓點大小用:自己的名額;只有共用時取共用數
-export const seatsOf = (c: Cell) => (c ? c.own ?? c.shared[0]?.n ?? 0 : 0);
+// 共用名額是數家醫院合計,不算進單一醫院的名額
+export const seatsOf = (c: Cell) => (c ? c.own ?? 0 : 0);
+// 排序用:自己有名額的依名額;只有共用的排在後面,但在 0 名之前
+export const sortSeats = (c: Cell) => { const own = seatsOf(c); return own > 0 ? own : c?.shared.some((s) => s.n > 0) ? 0.5 : own; };
 
 export const hasSeats = (c: Cell) => !!c && ((c.own ?? 0) > 0 || c.shared.some((s) => s.n > 0));
 

@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { type Cell, LEVELS, NO_LEVEL_COLOR, cellText, countyRank, hasSeats, inArea, levelColor, seatsOf } from "@/lib/util";
+import { type Cell, LEVELS, NO_LEVEL_COLOR, cellText, countyRank, hasSeats, inArea, levelColor, seatsOf, sortSeats } from "@/lib/util";
 import AreaSelect from "./AreaSelect";
 import LevelTag from "./LevelTag";
 import Terms from "./Terms";
@@ -53,7 +53,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
   const inScope = (c: Card) => (showPgy ? !!c.pgy || !!(dept && c.dept[dept]) : !!(dept && c.dept[dept]?.cell));
   const list = cards.filter((c) => inScope(c) && inArea(c.county, county))
     .sort((a, b) => countyRank(a.county) - countyRank(b.county)
-      || (dept ? seatsOf(b.dept[dept]?.cell ?? null) - seatsOf(a.dept[dept]?.cell ?? null) : 0)
+      || (dept ? sortSeats(b.dept[dept]?.cell ?? null) - sortSeats(a.dept[dept]?.cell ?? null) : 0)
       || Number(!!b.pgy?.current) - Number(!!a.pgy?.current) || (b.pgy?.n ?? 0) - (a.pgy?.n ?? 0));
   const pgyText = (c: Card) => (!c.pgy ? "無 PGY" : c.pgy.current ? `${c.pgy.n} 名` : `未列(最後一次 ${c.pgy.year} 學年度 ${c.pgy.n} 名)`);
   const hrefOf = (c: Card) => (c.pgy ? `/hospital/${c.slug}/` : `/specialty/${dept}/`);
@@ -82,7 +82,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
               </thead>
               <tbody>
                 {[...list].sort((a, b) => sortKey !== "seats" ? 0
-                  : dept ? seatsOf(b.dept[dept]?.cell ?? null) - seatsOf(a.dept[dept]?.cell ?? null) || Number(!!b.dept[dept]?.cell) - Number(!!a.dept[dept]?.cell)
+                  : dept ? sortSeats(b.dept[dept]?.cell ?? null) - sortSeats(a.dept[dept]?.cell ?? null) || Number(!!b.dept[dept]?.cell) - Number(!!a.dept[dept]?.cell)
                   : (b.pgy?.current ? b.pgy.n ?? 0 : -1) - (a.pgy?.current ? a.pgy.n ?? 0 : -1)).map((c) => {
                   const d = dept ? c.dept[dept] : undefined;
                   return (
