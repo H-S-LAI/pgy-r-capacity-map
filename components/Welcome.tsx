@@ -25,15 +25,10 @@ export default function Welcome() {
         <p className="welcome-note">
           本站非官方網站，資料僅供參考。實際名額以衛福部及各醫院最新公告為準；公告常有回溯修正，本站可能尚未更新。
         </p>
+        <p className="welcome-q">我想看</p>
         <div className="welcome-choices">
-          <button type="button" onClick={() => go("/")}>
-            <b>我想看今年容額地圖</b>
-            <span>115 學年度，哪些醫院有名額</span>
-          </button>
-          <button type="button" onClick={() => go("/specialty/")}>
-            <b>我想看歷年變化</b>
-            <span>各科名額這幾年的增減</span>
-          </button>
+          <button type="button" onClick={() => go("/")}><b>今年容額地圖</b></button>
+          <button type="button" onClick={() => go("/specialty/")}><b>歷年容額變化</b></button>
         </div>
       </div>
     </div>

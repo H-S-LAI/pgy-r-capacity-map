@@ -345,7 +345,7 @@ table.compact th, table.compact td { padding-right: 24px; }
 .welcome-box p { margin: 0 0 10px; line-height: 1.65; }
 .welcome-note { font-size: 13px; color: var(--muted); }
 .welcome-q { margin-top: 18px !important; font-weight: 700; }
-.welcome-choices { display: grid; gap: 10px; margin-top: 18px; }
+.welcome-choices { display: grid; gap: 10px; }
 .welcome-choices button { display: grid; gap: 2px; text-align: left; padding: 14px 16px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
 .welcome-choices button:first-child { background: var(--ink); color: #fff; }
 .welcome-choices button:first-child span { color: rgba(255, 255, 255, .75); }
