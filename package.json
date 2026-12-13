@@ -1,0 +1,28 @@
+{
+  "name": "capacity-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "predev": "npm run data",
+    "dev": "next dev",
+    "prebuild": "npm run data",
+    "build": "next build",
+    "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory out",
+    "sync-source": "cp ../../專科容額/專科容額_全部_97-115.csv ../../PGY容額/PGY容額_108-115.csv ../醫院資料/醫院屬性.csv source/"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "leaflet": "^1.9.4",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
