@@ -381,3 +381,11 @@ table.compact th, table.compact td { padding-right: 24px; }
 /* 電腦版滑過地圖圓點的提示:方角細線,不用陰影 */
 .map .leaflet-tooltip.dot-tip { border-radius: 0; box-shadow: none; border: 1px solid #0b0b0b; color: #0b0b0b; padding: 4px 8px; font-size: 13px; line-height: 1.45; }
 .map .leaflet-tooltip.dot-tip::before { display: none; }
+/* 電腦版地圖頁:地圖在左、列表在右,捲動列表時地圖固定,滑過列表才看得到地圖上的點 */
+.map-list { margin-top: 20px; }
+@media (min-width: 900px) {
+  .map-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; }
+  .map-side { position: sticky; top: 12px; }
+  .map-split .map { height: min(78vh, 680px); }
+  .map-list { margin-top: 0; max-width: 380px; }
+}

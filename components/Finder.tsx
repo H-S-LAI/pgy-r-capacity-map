@@ -140,7 +140,8 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
       {!showPgy && !dept ? (
         <p className="note">選一個科別來看各院住院醫師容額。</p>
       ) : view === "map" ? (
-        <>
+        <div className="map-split">
+          <div className="map-side">
           <MapView highlight={hovered} points={list.filter((c) => c.coord).map((c) => ({
             slug: c.slug, href: hrefOf(c), name: c.short, coord: c.coord!, color: levelColor(c.level),
             n: dept ? seatsOf(c.dept[dept]?.cell ?? null) * 6 : c.pgy?.n ?? 0, hollow: showPgy && !!dept && !hasSeats(c.dept[dept]?.cell ?? null),
@@ -156,8 +157,9 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
           {noCoord.length > 0 && (
             <p className="muted">{noCoord.length} 家尚無座標，未標示於地圖：{noCoord.map((c) => c.short).join("、")}</p>
           )}
-          <div style={{ marginTop: 20 }}>{rowsTable}</div>
-        </>
+          </div>
+          <div className="map-list">{rowsTable}</div>
+        </div>
       ) : (
         <>
           {rowsTable}
