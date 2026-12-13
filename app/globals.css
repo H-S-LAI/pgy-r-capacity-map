@@ -394,3 +394,9 @@ table.compact th, table.compact td { padding-right: 24px; }
 /* 我想要的分享按鈕:跟在「共 N 家」後面,方角細線 */
 .count .share { margin-left: 12px; padding: 2px 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: inherit; font-size: 14px; border-radius: 0; cursor: pointer; }
 .count .share:hover { background: var(--ink); color: #fff; }
+/* 分享前的預覽視窗:沿用歡迎視窗外框,內容可捲動 */
+.share-pop .welcome-body { padding: 16px 26px; }
+.share-text { margin: 0; max-height: 46vh; overflow: auto; white-space: pre-wrap; word-break: break-all; font: inherit; font-size: 15px; line-height: 1.7; }
+.share-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 26px 20px; border-top: 1px solid var(--line); }
+.share-actions button { min-height: 40px; padding: 6px 18px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: inherit; cursor: pointer; border-radius: 0; }
+.share-actions .go { background: var(--ink); color: #fff; }

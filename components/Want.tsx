@@ -68,20 +68,27 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
     .sort((a, b) => b.hit - a.hit || (sort === "pgy" ? (b.c.pgy?.n ?? -1) - (a.c.pgy?.n ?? -1) : b.sum - a.sum) || countyRank(a.c.county) - countyRank(b.c.county)),
   [cards, must, nice, levels, county, needPgy, sort, depts]);
 
-  // 分享:預設一句「我發現某醫院有某科幾名」,連結帶目前的選項,打開就是同一個畫面
+  // 分享:先跳出預覽視窗給使用者看內容,按「分享」才送出;文字列出全部符合的醫院,連結打開就是同一個畫面
+  const [draft, setDraft] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const share = async () => {
-    const top = list[0]?.c;
-    if (!top) return;
-    const parts = want.filter((d) => has(top, d.slug)).map((d) => `${d.name} ${label(top.dept[d.slug]?.cell ?? null)} 名`.replace(" 共用 名", " 名（共用）"));
-    const text = `嘿，我發現${top.short}有${parts.join("、")}住院醫師訓練容額（${year} 學年度）` +
-      (list.length > 1 ? `，符合條件的醫院全台共 ${list.length} 家。` : "。");
-    const url = location.href;
+  const shareText = () => {
+    const names = (ds: typeof depts, sep: string) => ds.map((d) => d.name).join(sep);
+    const what = must.length ? `有${names(must, "、")}${nice.length ? `、最好也有${names(nice, "或")}` : ""}` : `有${names(nice, "或")}`;
+    const who = levels.length ? levelOpts.filter((l) => levels.includes(l)).map((l) => (l === "其他" ? "其他醫院" : l)).join("、") : "醫院";
+    const head = `快看！我發現 ${year} 學年度${county ? `在${county}` : ""}${what}${needPgy ? "、也有 PGY" : ""}的${who}，${county ? "" : "全台"}共 ${list.length} 家：`;
+    const rows = list.slice(0, 5).map(({ c }, i) => `${i + 1}. ${c.short}：${want.filter((d) => has(c, d.slug)).map((d) => {
+      const t = label(c.dept[d.slug]?.cell ?? null);
+      return t.endsWith(" 共用") ? `${d.name} ${t.replace(" 共用", "")}（共用）` : `${d.name} ${t}`;
+    }).join("、")}`);
+    return [head, ...rows, ...(list.length > 5 ? [`…等共 ${list.length} 家`] : []), `來查查看哪些醫院有你想申請的科別 👉 ${decodeURI(location.href)}`].join("\n");
+  };
+  const send = async () => {
+    if (!draft) return;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: "PGY/R 容額地圖", text, url }); } catch { /* 使用者取消 */ }
+      try { await navigator.share({ text: draft }); setDraft(null); } catch { /* 使用者取消 */ }
       return;
     }
-    try { await navigator.clipboard.writeText(`${text}\n${url}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* 無法複製 */ }
+    try { await navigator.clipboard.writeText(draft); setCopied(true); setTimeout(() => { setCopied(false); setDraft(null); }, 1200); } catch { /* 無法複製 */ }
   };
 
   const reset = () => { setPicks({}); setMode("must"); setLevels([]); setCounty(""); setNeedPgy(false); setSort("sum"); };
@@ -128,7 +135,7 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
 
       <p className="count">{list.length ? `共 ${list.length} 家` : "沒有符合的醫院，少選一科或放寬層級試試。"}
         {list.length > 0 && want.length > 0 && (
-          <button type="button" className="share" onClick={share} aria-live="polite">{copied ? "已複製文字與連結" : "分享"}</button>
+          <button type="button" className="share" onClick={() => setDraft(shareText())}>分享</button>
         )}
       </p>
       <ul className="coupons swap" key={JSON.stringify([picks, levels, county, needPgy, sort])}>
@@ -151,6 +158,18 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
           );
         })}
       </ul>
+      {draft !== null && (
+        <div className="welcome share-pop" role="dialog" aria-modal="true" aria-label="分享內容預覽" onClick={(e) => e.target === e.currentTarget && setDraft(null)}>
+          <div className="welcome-box">
+            <div className="welcome-head"><h2>分享內容</h2><p>以下文字與連結會一起送出。</p></div>
+            <div className="welcome-body"><pre className="share-text">{draft}</pre></div>
+            <div className="share-actions">
+              <button type="button" onClick={() => setDraft(null)}>取消</button>
+              <button type="button" className="go" onClick={send} aria-live="polite">{copied ? "已複製文字與連結" : "分享"}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {list.length > 120 && <p className="small muted">僅列出前 120 家，多選幾科可縮小範圍。</p>}
     </>
   );
