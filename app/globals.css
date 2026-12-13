@@ -355,3 +355,11 @@ table.compact th, table.compact td { padding-right: 24px; }
 .welcome { cursor: pointer; transition: opacity .22s ease-out; }
 .welcome-box { cursor: auto; }
 .welcome.closing { opacity: 0; pointer-events: none; }
+/* 表格外框貼齊表格：框不比表格寬，醫院欄只取需要的寬度；表格比畫面寬時才左右捲動 */
+.scroll, .rows-wrap { width: fit-content; max-width: 100%; }
+.scroll > table { width: auto; min-width: 0; }
+.rows-wrap { min-width: min(100%, 320px); }
+.rows-wrap > table { width: 100%; }
+.rows-wrap .rows tbody th { padding-right: 24px; }
+/* 寬度 1% 的數字欄會把表格撐滿外框，框貼齊表格時改回依內容 */
+.scroll > table td, .scroll > table thead th:not(:first-child), .rows-wrap .rows td.num { width: auto; }

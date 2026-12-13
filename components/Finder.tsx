@@ -142,7 +142,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
           <p className="legend">
             {LEVELS.filter((l) => list.some((c) => c.level === l.name)).map((l) => (
               <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>))}
-            {list.some((c) => !c.level) && <span><i style={{ background: NO_LEVEL_COLOR }} />無評鑑層級資料</span>}
+            {list.some((c) => !c.level) && <span><i style={{ background: NO_LEVEL_COLOR }} />其他</span>}
           </p>
           <p className="muted">顏色：評鑑層級；圓點大小：{dept ? `${deptName}名額` : "PGY1 名額"}{showPgy && dept ? `；空心：${deptName} 0 名或未列於公告` : ""}。</p>
           {noCoord.length > 0 && (
