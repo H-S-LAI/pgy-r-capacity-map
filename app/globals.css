@@ -377,3 +377,4 @@ table.compact th, table.compact td { padding-right: 24px; }
 .coupon-combo .miss { color: var(--muted); }
 /* 歷年變化:PGY1 固定在第一列,和各科之間用粗線分開 */
 .rows tr.pgy-row > * { border-bottom: 2px solid var(--ink); font-weight: 600; }
+.andor .bool { font-size: 12px; font-weight: 500; opacity: .75; }

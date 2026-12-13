@@ -84,8 +84,8 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
       </div>
 
       <div className="seg small-seg andor" role="group" aria-label="點科別時加入">
-        <button type="button" aria-pressed={mode === "must"} onClick={() => setMode("must")}>一定要有</button>
-        <button type="button" aria-pressed={mode === "nice"} onClick={() => setMode("nice")}>＋有的話更好</button>
+        <button type="button" aria-pressed={mode === "must"} onClick={() => setMode("must")}>一定要有<small className="bool">（AND）</small></button>
+        <button type="button" aria-pressed={mode === "nice"} onClick={() => setMode("nice")}>＋有的話更好<small className="bool">（OR）</small></button>
       </div>
       <div className="chips" role="group" aria-label="科別">
         {depts.map((d) => (
