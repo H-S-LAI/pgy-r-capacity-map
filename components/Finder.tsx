@@ -23,6 +23,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
   const [sortKey, setSortKey] = useState<"county" | "seats">("county");
   const [pgyOn, setShowPgy] = useState(true); // 關掉給已過 PGY、只看住院醫師容額的人用
   const [ready, setReady] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null); // 電腦版滑過列表的醫院,地圖上標出來
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -85,7 +86,8 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
                   : (b.pgy?.current ? b.pgy.n ?? 0 : -1) - (a.pgy?.current ? a.pgy.n ?? 0 : -1)).map((c) => {
                   const d = dept ? c.dept[dept] : undefined;
                   return (
-                    <tr key={c.slug}>
+                    <tr key={c.slug} onMouseEnter={(e) => { if (e.nativeEvent instanceof MouseEvent && matchMedia("(hover: hover)").matches) setHovered(c.slug); }}
+                      onMouseLeave={() => setHovered(null)}>
                       <th scope="row"><Link href={hrefOf(c)}>{c.short}</Link><LevelTag level={c.level} /><div className="small muted">{c.county}</div></th>
                       <td className="num">
                         {showPgy && <div className="val-line"><span className="val-k">PGY1</span>
@@ -139,7 +141,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
         <p className="note">選一個科別來看各院住院醫師容額。</p>
       ) : view === "map" ? (
         <>
-          <MapView points={list.filter((c) => c.coord).map((c) => ({
+          <MapView highlight={hovered} points={list.filter((c) => c.coord).map((c) => ({
             slug: c.slug, href: hrefOf(c), name: c.short, coord: c.coord!, color: levelColor(c.level),
             n: dept ? seatsOf(c.dept[dept]?.cell ?? null) * 6 : c.pgy?.n ?? 0, hollow: showPgy && !!dept && !hasSeats(c.dept[dept]?.cell ?? null),
             lines: [[c.county, c.level].filter(Boolean).join(" "), ...(showPgy ? [c.pgy ? `PGY1 ${pgyText(c)}` : "無 PGY"] : []),

@@ -378,3 +378,6 @@ table.compact th, table.compact td { padding-right: 24px; }
 /* 歷年變化:PGY1 固定在第一列,和各科之間用粗線分開 */
 .rows tr.pgy-row > * { border-bottom: 2px solid var(--ink); font-weight: 600; }
 .andor .bool { font-size: 12px; font-weight: 500; opacity: .75; }
+/* 電腦版滑過地圖圓點的提示:方角細線,不用陰影 */
+.map .leaflet-tooltip.dot-tip { border-radius: 0; box-shadow: none; border: 1px solid #0b0b0b; color: #0b0b0b; padding: 4px 8px; font-size: 13px; line-height: 1.45; }
+.map .leaflet-tooltip.dot-tip::before { display: none; }
