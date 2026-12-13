@@ -11,7 +11,7 @@ export default function Header({ updated }: { updated: string }) {
         <b>PGY/R 容額地圖</b>
       </Link>
       <nav>
-        <Link href="/" aria-current={spec || want ? undefined : "page"}>名額地圖</Link>
+        <Link href="/" aria-current={spec || want ? undefined : "page"}>容額地圖</Link>
         <Link href="/specialty/" aria-current={spec ? "page" : undefined}>歷年變化</Link>
         <Link href="/want/" aria-current={want ? "page" : undefined}>我想要</Link>
       </nav>
