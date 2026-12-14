@@ -403,5 +403,7 @@ table.compact th, table.compact td { padding-right: 24px; }
 .share-actions .go { background: var(--ink); color: #fff; }
 .coupon-extra { margin-top: 2px; font-size: 14px; }
 
-/* 頁尾信箱:跟下方文字同一條左邊線、同樣寬度 */
-footer > .report { padding: 24px 20px 0; max-width: 640px; margin-left: 0; margin-right: auto; }
+/* 頁尾:信箱和文字都對齊上方內容的左邊線(內容欄 1040 寬、左右各 20) */
+footer > * { --fpad: max(20px, calc(50% - 500px)); margin-left: 0; margin-right: 0; padding-left: var(--fpad); max-width: none; }
+footer > p { max-width: calc(var(--fpad) + 46em + 20px); }
+footer > .report { padding: 24px 20px 0 var(--fpad); max-width: calc(var(--fpad) + 620px); }
