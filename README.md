@@ -94,9 +94,14 @@ npm run preview   # 預覽 out/，http://localhost:4173
 ## 回報資料錯誤
 
 - 在網站頁尾的「信箱」填寫，或
-- 在 GitHub 開一則 Issue，選「資料錯誤」，附上學年度、醫院、科別和公告來源。
+- 在 GitHub 開一則 Issue，選「資料錯誤」，附上學年度、醫院、科別和公告來源，或
+- 寄信到 capacitymaplhs@icloud.com。
 
 想直接修改資料或程式，請看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 作者與聯絡
+
+LHS，capacitymaplhs@icloud.com
 
 ## 授權
 
