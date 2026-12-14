@@ -33,10 +33,7 @@ export default function Welcome() {
       onClick={(e) => { if (e.target === e.currentTarget) go("/"); }}>
       <div className="welcome-box">
         <img className="welcome-img" src="/welcome-v1.png" alt="" width={1160} height={380} />
-        <div className="welcome-head">
-          <h2 id="welcome-title" className="sr-only">PGY/R 容額地圖</h2>
-          <p>本網站整理了衛福部公告的 PGY 及專科住院醫師訓練容額，可依縣市、科別、評鑑層級查詢。</p>
-        </div>
+        <h2 id="welcome-title" className="sr-only">PGY/R 容額地圖</h2>
         <div className="welcome-body">
           <p className="welcome-q">我想看</p>
           <div className="welcome-choices">

@@ -409,4 +409,4 @@ footer > p { max-width: calc(var(--fpad) + 46em + 20px); }
 footer > .report { padding: 24px 20px 0 var(--fpad); max-width: calc(var(--fpad) + 620px); }
 
 /* 歡迎視窗上方大圖;標題已在圖裡,文字標題只留給讀螢幕的人(.sr-only) */
-.welcome-img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.welcome-img { display: block; width: 84%; height: auto; margin: 22px auto 4px; }
