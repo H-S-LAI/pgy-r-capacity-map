@@ -33,7 +33,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </p>
           <p>
             整理：LHS｜<a href="mailto:capacitymaplhs@icloud.com">capacitymaplhs@icloud.com</a>｜
-            <a href="https://github.com/H-S-LAI/pgy-r-capacity-map" target="_blank" rel="noreferrer">原始碼 GitHub</a>｜資料 CC BY 4.0、程式碼 MIT
+            <a href="https://github.com/pgyr-capacitytw/pgy-r-capacity-map" target="_blank" rel="noreferrer">原始碼 GitHub</a>｜資料 CC BY 4.0、程式碼 MIT
           </p>
         </footer>
         <Welcome />
