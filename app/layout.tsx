@@ -31,6 +31,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <a href="https://dep.mohw.gov.tw/DOMA/fp-2713-46862-106.html" target="_blank" rel="noreferrer">專科容額公告頁</a>
             <a href="https://dep.mohw.gov.tw/DOMA/lp-964-106.html" target="_blank" rel="noreferrer">PGY 公告專區</a>
           </p>
+          <p>
+            整理：LHS｜<a href="mailto:capacitymaplhs@icloud.com">capacitymaplhs@icloud.com</a>｜
+            <a href="https://github.com/H-S-LAI/pgy-r-capacity-map" target="_blank" rel="noreferrer">原始碼 GitHub</a>｜資料 CC BY 4.0、程式碼 MIT
+          </p>
         </footer>
         <Welcome />
         <Analytics />
