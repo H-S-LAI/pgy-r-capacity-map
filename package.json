@@ -9,7 +9,6 @@
     "prebuild": "npm run data",
     "build": "next build",
     "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory out",
-    "sync-source": "cp ../../專科容額/專科容額_全部_97-115.csv ../../PGY容額/PGY容額_108-115.csv ../醫院資料/醫院屬性.csv source/"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
