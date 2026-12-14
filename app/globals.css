@@ -407,3 +407,6 @@ table.compact th, table.compact td { padding-right: 24px; }
 footer > * { --fpad: max(20px, calc(50% - 500px)); margin-left: 0; margin-right: 0; padding-left: var(--fpad); max-width: none; }
 footer > p { max-width: calc(var(--fpad) + 46em + 20px); }
 footer > .report { padding: 24px 20px 0 var(--fpad); max-width: calc(var(--fpad) + 620px); }
+
+/* 歡迎視窗上方大圖;標題已在圖裡,文字標題只留給讀螢幕的人(.sr-only) */
+.welcome-img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
