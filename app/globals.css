@@ -401,3 +401,6 @@ table.compact th, table.compact td { padding-right: 24px; }
 .share-actions button { min-height: 40px; padding: 6px 18px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: inherit; cursor: pointer; border-radius: 0; }
 .share-actions .go { background: var(--ink); color: #fff; }
 .coupon-extra { margin-top: 2px; font-size: 14px; }
+
+/* 頁尾信箱:跟下方文字同一條左邊線、同樣寬度 */
+footer > .report { padding: 24px 20px 0; max-width: 640px; margin-left: 0; margin-right: auto; }
