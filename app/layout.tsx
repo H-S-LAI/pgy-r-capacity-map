@@ -3,11 +3,19 @@ import Header from "@/components/Header";
 import { data } from "@/lib/data";
 import ReportForm from "@/components/ReportForm";
 import Welcome from "@/components/Welcome";
+import ShareSite from "@/components/ShareSite";
 import { NOTION_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "PGY/R 容額地圖", description: "查各醫院的 PGY 與專科住院醫師訓練容額，資料整理自衛福部公告。" };
+const TITLE = "PGY/R 容額地圖", DESC = "查各醫院的 PGY 與專科住院醫師訓練容額，資料整理自衛福部公告。";
+// 分享連結時的預覽(LINE、FB 等):各頁都用網站名稱和大圖,不跟著分頁標題變
+export const metadata: Metadata = {
+  metadataBase: new URL("https://pgyr-capacity.vercel.app"),
+  title: TITLE, description: DESC,
+  openGraph: { title: TITLE, description: DESC, siteName: TITLE, type: "website", locale: "zh_TW", images: [{ url: "/og-v1.png", width: 1280, height: 640, alt: TITLE }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESC, images: ["/og-v1.png"] },
+};
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -35,7 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <p>
             整理：LHS｜<a href="mailto:capacitymaplhs@icloud.com">capacitymaplhs@icloud.com</a>｜
             <a href="https://github.com/pgyr-capacitytw/pgy-r-capacity-map" target="_blank" rel="noreferrer">原始碼 GitHub</a>｜
-            <a href={NOTION_URL} target="_blank" rel="noreferrer">Notion 資料庫</a>｜資料 CC BY 4.0、程式碼 MIT
+            <a href={NOTION_URL} target="_blank" rel="noreferrer">Notion 資料庫</a>｜<ShareSite />｜資料 CC BY 4.0、程式碼 MIT
           </p>
         </footer>
         <Welcome />

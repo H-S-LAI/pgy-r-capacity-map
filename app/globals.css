@@ -410,3 +410,9 @@ footer > .report { padding: 24px 20px 0 var(--fpad); max-width: calc(var(--fpad)
 
 /* 歡迎視窗上方大圖;標題已在圖裡,文字標題只留給讀螢幕的人(.sr-only) */
 .welcome-img { display: block; width: 84%; height: auto; margin: 22px auto 4px; }
+
+/* 頁尾「分享本站」:看起來跟旁邊的連結一樣 */
+.linkish { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* 地圖彈出框裡的分享 */
+.map .leaflet-popup-content .pop-share { margin-left: 12px; padding: 1px 10px; border: 1px solid #0b0b0b; background: #fff; color: #0b0b0b; font: inherit; font-size: 13px; cursor: pointer; }
+.map .leaflet-popup-content .pop-share:hover { background: #0b0b0b; color: #fff; }

@@ -5,6 +5,7 @@ import { type Cell, LEVELS, countyRank, inArea, levelColor } from "@/lib/util";
 import AreaSelect from "./AreaSelect";
 import type { Card } from "./Finder";
 import LevelTag from "./LevelTag";
+import SharePop from "./SharePop";
 
 // 有沒有這科:自己有或共用都算;名額與加總:只算自己的,共用不算
 const seats = (c: Cell) => (c ? (c.own ?? 0) + c.shared.reduce((t, s) => t + s.n, 0) : 0);
@@ -73,7 +74,6 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
 
   // 分享:先跳出預覽視窗給使用者看內容,按「分享」才送出;文字列出全部符合的醫院,連結打開就是同一個畫面
   const [draft, setDraft] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const shareText = () => {
     const names = (ds: typeof depts, sep: string) => ds.map((d) => d.name).join(sep);
     const what = must.length ? `有${names(must, "、")}${nice.length ? `、最好也有${names(nice, "或")}` : ""}` : `有${names(nice, "或")}`;
@@ -85,15 +85,6 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
     }).join("、")}`);
     return [head, ...rows, ...(list.length > 5 ? [`…等共 ${list.length} 家`] : []), `來查查看哪些醫院有你想申請的科別 👉 ${decodeURI(location.href)}`].join("\n");
   };
-  const send = async () => {
-    if (!draft) return;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ text: draft }); setDraft(null); } catch { /* 使用者取消 */ }
-      return;
-    }
-    try { await navigator.clipboard.writeText(draft); setCopied(true); setTimeout(() => { setCopied(false); setDraft(null); }, 1200); } catch { /* 無法複製 */ }
-  };
-
   const reset = () => { setPicks({}); setMode("must"); setLevels([]); setCounty(""); setNeedPgy(false); setSort("sum"); };
 
   return (
@@ -163,18 +154,7 @@ export default function Want({ cards, depts, year }: { cards: Card[]; depts: { s
           );
         })}
       </ul>
-      {draft !== null && (
-        <div className="welcome share-pop" role="dialog" aria-modal="true" aria-label="分享內容預覽" onClick={(e) => e.target === e.currentTarget && setDraft(null)}>
-          <div className="welcome-box">
-            <div className="welcome-head"><h2>分享內容</h2><p>以下文字與連結會一起送出。</p></div>
-            <div className="welcome-body"><pre className="share-text">{draft}</pre></div>
-            <div className="share-actions">
-              <button type="button" onClick={() => setDraft(null)}>取消</button>
-              <button type="button" className="go" onClick={send} aria-live="polite">{copied ? "已複製文字與連結" : "分享"}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {draft !== null && <SharePop draft={draft} onClose={() => setDraft(null)} />}
       {list.length > 120 && <p className="small muted">僅列出前 120 家，多選幾科可縮小範圍。</p>}
     </>
   );

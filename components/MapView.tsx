@@ -5,7 +5,9 @@ import { useEffect, useRef } from "react";
 
 export type Point = { slug: string; href: string; name: string; coord: [number, number]; n: number; color: string; hollow: boolean; lines: string[] };
 
-export default function MapView({ points, highlight }: { points: Point[]; highlight?: string | null }) {
+export default function MapView({ points, highlight, onShare }: { points: Point[]; highlight?: string | null; onShare?: (slug: string) => void }) {
+  const share = useRef(onShare);
+  share.current = onShare;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -37,6 +39,13 @@ export default function MapView({ points, highlight }: { points: Point[]; highli
       const link = box.appendChild(document.createElement("a"));
       link.href = p.href;
       link.textContent = p.href.startsWith("/hospital/") ? "看醫院頁" : "看科別頁";
+      if (share.current) {
+        const btn = box.appendChild(document.createElement("button"));
+        btn.type = "button";
+        btn.className = "pop-share";
+        btn.textContent = "分享";
+        btn.onclick = () => share.current?.(p.slug);
+      }
       const r = 4 + Math.sqrt(p.n) * 1.2, color = p.hollow ? p.color : "#fff";
       const m = L.circleMarker(p.coord, {
         radius: r, color, weight: 2,

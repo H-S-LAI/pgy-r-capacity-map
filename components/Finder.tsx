@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { type Cell, LEVELS, NO_LEVEL_COLOR, cellText, countyRank, hasSeats, inArea, levelColor, seatsOf, sortSeats } from "@/lib/util";
 import AreaSelect from "./AreaSelect";
 import LevelTag from "./LevelTag";
+import SharePop from "./SharePop";
 import Terms from "./Terms";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <p className="muted">地圖載入中</p> });
@@ -24,6 +25,20 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
   const [pgyOn, setShowPgy] = useState(true); // 關掉給已過 PGY、只看住院醫師容額的人用
   const [ready, setReady] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null); // 電腦版滑過列表的醫院,地圖上標出來
+  const [draft, setDraft] = useState<string | null>(null); // 地圖彈出框按「分享」時要送出的文字
+  // 分享一家醫院:PGY 和有名額的各科,連結打開就是這家的頁面
+  const shareHospital = (slug: string) => {
+    const c = cards.find((x) => x.slug === slug);
+    if (!c) return;
+    const rows = depts.filter((d) => hasSeats(c.dept[d.slug]?.cell ?? null)).map((d) => `${d.name} ${cellText(c.dept[d.slug].cell)}`);
+    const year = Math.max(...depts.map((d) => c.dept[d.slug]?.year ?? 0));
+    setDraft([
+      `快看！${c.short}（${[c.county, c.level].filter(Boolean).join("，")}）的訓練容額：`,
+      ...(c.pgy ? [`PGY1：${pgyText(c)}`] : []),
+      ...(rows.length ? [`${year} 學年度住院醫師：${rows.join("、")}`] : []),
+      `來查查看哪些醫院有你想申請的科別 👉 ${location.origin}${hrefOf(c)}`,
+    ].join("\n"));
+  };
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -142,7 +157,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
       ) : view === "map" ? (
         <div className="map-split">
           <div className="map-side">
-          <MapView highlight={hovered} points={list.filter((c) => c.coord).map((c) => ({
+          <MapView highlight={hovered} onShare={shareHospital} points={list.filter((c) => c.coord).map((c) => ({
             slug: c.slug, href: hrefOf(c), name: c.short, coord: c.coord!, color: levelColor(c.level),
             n: dept ? seatsOf(c.dept[dept]?.cell ?? null) * 6 : c.pgy?.n ?? 0, hollow: showPgy && !!dept && !hasSeats(c.dept[dept]?.cell ?? null),
             lines: [[c.county, c.level].filter(Boolean).join(" "), ...(showPgy ? [c.pgy ? `PGY1 ${pgyText(c)}` : "無 PGY"] : []),
@@ -166,6 +181,7 @@ export default function Finder({ cards, depts }: { cards: Card[]; depts: { slug:
         </>
       )}
       </div>
+      {draft !== null && <SharePop draft={draft} onClose={() => setDraft(null)} />}
     </>
   );
 }
