@@ -10,7 +10,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 -app
 header, main, footer { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; padding-top: 20px; border-bottom: 1px solid var(--line); }
 .brand { display: flex; flex-direction: column; padding-bottom: 12px; text-decoration: none; color: inherit; }
-.brand b { font-size: 20px; letter-spacing: .04em; }
+.brand b { display: inline-flex; align-items: center; gap: .4em; font-size: 20px; letter-spacing: .04em; }
+.brand .logo { width: 1.15em; height: 1.15em; flex: none; }
 .brand span { font-size: 13px; color: var(--muted); }
 nav { display: flex; gap: 4px; }
 nav a { padding: 8px 18px 12px; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; font-weight: 500; }

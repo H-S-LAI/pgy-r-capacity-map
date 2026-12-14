@@ -8,7 +8,7 @@ export default function Header({ updated }: { updated: string }) {
   return (
     <div className="band"><header>
       <Link href="/" className="brand">
-        <b>PGY/R 容額地圖</b>
+        <b><img src="/logo.svg" alt="" className="logo" width={20} height={20} />PGY/R 容額地圖</b>
       </Link>
       <nav>
         <Link href="/" aria-current={spec || want ? undefined : "page"}>容額地圖</Link>
