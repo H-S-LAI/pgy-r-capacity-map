@@ -2,7 +2,7 @@
 
 `source/` 與 `data/` 中整理後的資料，以 [創用 CC 姓名標示 4.0 國際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.zh-hant) 授權。
 
-使用時請標示：「LHS／PGY/R 容額地圖（https://capacity-site-five.vercel.app/）整理」。
+使用時請標示：「LHS／PGY/R 容額地圖（https://pgyr-capacity.vercel.app/）整理」。
 
 ## 適用範圍
 
