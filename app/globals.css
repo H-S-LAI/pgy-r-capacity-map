@@ -416,3 +416,13 @@ footer > .report { padding: 24px 20px 0 var(--fpad); max-width: calc(var(--fpad)
 /* 地圖彈出框裡的分享 */
 .map .leaflet-popup-content .pop-share { margin-left: 12px; padding: 1px 10px; border: 1px solid #0b0b0b; background: #fff; color: #0b0b0b; font: inherit; font-size: 13px; cursor: pointer; }
 .map .leaflet-popup-content .pop-share:hover { background: #0b0b0b; color: #fff; }
+/* 加入主畫面提示：手機底部的小卡片 */
+.a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 1500; display: flex; align-items: center; gap: 12px; max-width: 440px; margin: 0 auto; padding: 12px 8px 12px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(26, 32, 39, .14); animation: a2hs-in .25s ease-out; }
+.a2hs img { flex: none; border-radius: 10px; border: 1px solid var(--line); }
+.a2hs-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.a2hs-text b { font-size: 15px; color: var(--ink); }
+.a2hs-share { vertical-align: -2px; color: #007aff; }
+.a2hs-add { flex: none; min-height: 36px; padding: 4px 16px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 600; cursor: pointer; }
+.a2hs-close { flex: none; align-self: flex-start; width: 32px; height: 32px; margin: -6px 0 0; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+@keyframes a2hs-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .a2hs { animation: none; } }

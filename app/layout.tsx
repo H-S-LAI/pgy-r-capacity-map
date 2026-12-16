@@ -4,6 +4,7 @@ import { data } from "@/lib/data";
 import ReportForm from "@/components/ReportForm";
 import Welcome from "@/components/Welcome";
 import ShareSite from "@/components/ShareSite";
+import AddToHome from "@/components/AddToHome";
 import { NOTION_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://pgyr-capacity.vercel.app"),
   title: TITLE, description: DESC,
   openGraph: { title: TITLE, description: DESC, siteName: TITLE, type: "website", locale: "zh_TW", images: [{ url: "/og-v1.png", width: 1280, height: 640, alt: TITLE }] },
+  appleWebApp: { capable: true, title: "容額地圖", statusBarStyle: "default" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESC, images: ["/og-v1.png"] },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -47,6 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </p>
         </footer>
         <Welcome />
+        <AddToHome />
         <Analytics />
       </body>
     </html>
