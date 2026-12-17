@@ -416,3 +416,10 @@ footer > .report { padding: 24px 20px 0 var(--fpad); max-width: calc(var(--fpad)
 /* 地圖彈出框裡的分享 */
 .map .leaflet-popup-content .pop-share { margin-left: 12px; padding: 1px 10px; border: 1px solid #0b0b0b; background: #fff; color: #0b0b0b; font: inherit; font-size: 13px; cursor: pointer; }
 .map .leaflet-popup-content .pop-share:hover { background: #0b0b0b; color: #fff; }
+/* 資料更新日期:放在網站名旁邊,小字灰色,每頁都看得到 */
+.brand-row { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
+.updated-top { font-size: 12px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 600px) {
+  .brand-row { justify-content: space-between; padding-bottom: 6px; }
+  .brand-row .brand { padding-bottom: 0; }
+}
